@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chase Тема Димы</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #121212;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .container {
+            text-align: center;
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            width: 80%;
+            max-width: 400px;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .phase-display {
+            font-size: 18px;
+            font-weight: bold;
+            color: #00ffcc;
+            margin: 15px 0;
+        }
+
+        button {
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:active {
+            background-color: #ff6b81;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Chase Тема Димы</h1>
+        <div id="phaseDisplay" class="phase-display">Фаза: Не запущено</div>
+        <button id="startBtn" onclick="toggleAudio()">Старт / Пауза</button>
+    </div>
+
+    <script>
+        // Инициализация аудиофайла GIGA.MP3 из той же директории
+        const audio = new Audio('GIGA.MP3');
+        audio.loop = false; // Зацикливание обрабатываем вручную по фазам
+
+        const phaseDisplay = document.getElementById('phaseDisplay');
+        const startBtn = document.getElementById('startBtn');
+
+        let currentPhase = 0;
+
+        // Временные рамки фаз в секундах
+        const PHASE_1_END = 11;  // 0:11
+        const PHASE_2_END = 24;  // 0:24
+        const PHASE_3_END = 98;  // 1:38 (1 минута 38 секунд = 98 секунд)
+
+        function toggleAudio() {
+            if (audio.paused) {
+                audio.play();
+                startBtn.innerText = "Пауза";
+            } else {
+                audio.pause();
+                startBtn.innerText = "Старт";
+            }
+        }
+
+        // Отслеживаем время воспроизведения
+        audio.addEventListener('timeupdate', () => {
+            const currentTime = audio.currentTime;
+
+            if (currentTime < PHASE_1_END) {
+                if (currentPhase !== 1) {
+                    currentPhase = 1;
+                    phaseDisplay.innerText = "Фаза: 1 (0:00 - 0:11)";
+                    phaseDisplay.style.color = "#00ffcc";
+                }
+            } else if (currentTime >= PHASE_1_END && currentTime < PHASE_2_END) {
+                if (currentPhase !== 2) {
+                    currentPhase = 2;
+                    phaseDisplay.innerText = "Фаза: 2 (0:11 - 0:24)";
+                    phaseDisplay.style.color = "#fffa65";
+                }
+            } else if (currentTime >= PHASE_2_END && currentTime < PHASE_3_END) {
+                if (currentPhase !== 3) {
+                    currentPhase = 3;
+                    phaseDisplay.innerText = "Финальная фаза (0:24 - 1:38)";
+                    phaseDisplay.style.color = "#ff4d4d";
+                }
+            } else if (currentTime >= PHASE_3_END) {
+                // При достижении 1:38 возвращаем на начало или зацикливаем
+                audio.currentTime = 0;
+                audio.play();
+            }
+        });
+
+        // Сброс при окончании трека
+        audio.addEventListener('ended', () => {
+            audio.currentTime = 0;
+            audio.play();
+        });
+    </script>
+
+</body>
+</html>
